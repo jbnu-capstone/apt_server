@@ -32,6 +32,7 @@ class Score_Audio_Prediction:
 
 
         self.load_essentials()
+        self.page_plots = self.load_page_plots()
 
 
         device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
@@ -73,7 +74,8 @@ class Score_Audio_Prediction:
             self.signal = None
 
         if self.score_path is not None:
-            self.org_scores, self.score, self.systems, self.interpol_fnc, self.pad, self.scale_factor = self.load_score()
+            self.org_scores, self.score, self.systems, self.interpol_fnc, self.pad, self.scale_factor, self.n_pages = \
+                self.load_score()
         else:
             pass
 
@@ -153,7 +155,7 @@ class Score_Audio_Prediction:
 
             org_scores_rgb.append(cv2.cvtColor(org_score, cv2.COLOR_GRAY2BGR))
 
-        return org_scores_rgb, score, systems, interpol_fnc, pad1, scale_factor
+        return org_scores_rgb, score, systems, interpol_fnc, pad1, scale_factor, n_pages
 
     def load_audio(self):
         signal = load_wav(self.audio_path, sr=SAMPLE_RATE)
