@@ -87,8 +87,7 @@ class MainWindow(QMainWindow):
                                                              "Wav files (*.wav)",
                                                              options=QFileDialog.DontUseNativeDialog)
         print(self.path)
-        param_path = "/home/stephanie/Documents/Studium/Automatic_Page_Turning/cyolo_score_following/trained_models" \
-                     "/cyolo_ir/best_model.pt"
+        param_path = os.path.join('..', 'models', 'test_model', 'best_model.pt')
         test_dir, test_piece = os.path.split(curr_path)
         test_piece = os.path.splitext(test_piece)[0]
         self.image_predictor = Score_Audio_Prediction(param_path, test_dir, test_piece, scale_width=416, gt_only=True, page=None)
