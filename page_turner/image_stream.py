@@ -49,7 +49,10 @@ class ImageStream(object):
         This function loads all variables required from the score.
         :return:
         """
-        npzfile = np.load(self.score_path, allow_pickle=True)
+        if isinstance(self.score_path, dict):
+            npzfile = self.score_path
+        else:
+            npzfile = np.load(self.score_path, allow_pickle=True)
 
         org_scores = npzfile["sheets"]
 
