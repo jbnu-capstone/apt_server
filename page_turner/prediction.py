@@ -1,4 +1,5 @@
 import copy
+from queue import Queue, Empty
 import cv2
 import serial
 import torch
@@ -17,10 +18,11 @@ from page_turner.audio_stream import AudioStream
 from page_turner.config import *
 from page_turner.image_stream import ImageStream
 
+coord_queue: Queue = Queue()
 
 class ScoreAudioPrediction(threading.Thread):
 
-    def __init__(self, param_path,  audio_path=None, score_path=None, n_pages=None, score_fraction=0.5):
+    def __init__(self, param_path,  audio_path=None, score_path=None, original_score_path=None, n_pages=None, score_fraction=0.5, coord_queue: Queue = None):
         """
         This function initializes an instance of the class.
         :param param_path: full path to the model loaded
@@ -53,6 +55,8 @@ class ScoreAudioPrediction(threading.Thread):
         self.is_piece_end = False
         self.score_fraction = score_fraction
 
+        self.coord_queue = coord_queue
+        
     def get_next_images(self):
         return self.score_img, self.spec_img
 
@@ -207,7 +211,7 @@ class ScoreAudioPrediction(threading.Thread):
 
             self.previous_prediction = best_prediction
 
-            self.score_img, self.spec_img = self.prepare_visualization(org_score, spec_frame, best_prediction)
+            self.score_img, self.spec_img = self.prepare_visualization(org_score, spec_frame, best_prediction, self.actual_page)
 
             observations.append(self.score_img)
 
@@ -222,7 +226,7 @@ class ScoreAudioPrediction(threading.Thread):
 
         self.is_piece_end = True
 
-    def prepare_visualization(self, score, spec_frame, prediction):
+    def prepare_visualization(self, score, spec_frame, prediction, page_number):
 
         if self.vis_spec is not None:
             self.vis_spec = np.roll(self.vis_spec, -1, axis=1)
@@ -236,6 +240,8 @@ class ScoreAudioPrediction(threading.Thread):
         if prediction is not None:
             x1, y1, x2, y2 = prediction
             plot_box([x1, y1, x2, y2], img_pred, label="Pred", color=(1, 0, 0), line_thickness=2)
+            print("페이지 수 : ", page_number, " | ", x1, y1, x2, y2, "prediction 좌표 출력")  # 좌표 변환 해야함
+            self.coord_queue.put((x1, y1, x2, y2, page_number))
 
         score_img = np.array((img_pred * 255), dtype=np.uint8)
 

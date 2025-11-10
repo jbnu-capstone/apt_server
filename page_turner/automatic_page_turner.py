@@ -1,4 +1,6 @@
 
+import os
+from page_turner import convert_to_npz
 import pyqtgraph as pg
 
 from page_turner.dialog import DialogWindow
@@ -6,6 +8,7 @@ from page_turner.prediction import ScoreAudioPrediction
 from PyQt5 import QtWidgets
 from pyqtgraph.Qt import QtCore
 
+HEADLESS = False
 
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(self):
@@ -18,6 +21,8 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.param_path, self.audio_path, self.score_path, self.n_pages = None, None, None, None
         self.score_fraction = 0.5
+
+        self.score_orig_size = None  # 원본 악보 사이즈 (좌표 변환할 때 사용용)
 
         vert_layout = QtWidgets.QVBoxLayout()
 
@@ -89,11 +94,21 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.dialog.exec()
 
-        self.param_path = self.dialog.model_path  # path leading to the chosen model loaded from a .pt file
-        self.audio_path = self.dialog.audio_path  # None (if live) or the path to the .wav file of the audio
-        self.score_path = self.dialog.score_path  # None (if live) or the path to the .npz file of the score
-        self.n_pages = self.dialog.n_pages
-        self.score_fraction = self.dialog.score_fraction
+        if HEADLESS:
+            self.param_path = os.path.join('..', 'models', 'test_model', 'best_model.pt')
+            self.audio_path = None,  # '/home/aisec/junseo/lab/page_turner/demo_piece/BachJS__BWV830__BWV-830-2_synth.wav',
+            self.score_path, self.score_orig_size = convert_to_npz(
+                '/home/aisec/junseo/lab/page_turner/fur_elise_split.pdf')  # 원본 변환할 때 사용할 score_orig_size
+            self.n_pages = 0
+            self.score_fraction = 0.8
+        else:
+            self.dialog.exec()
+
+            self.param_path = self.dialog.model_path  # path leading to the chosen model loaded from a .pt file
+            self.audio_path = self.dialog.audio_path  # None (if live) or the path to the .wav file of the audio
+            self.score_path = self.dialog.score_path  # None (if live) or the path to the .npz file of the score
+            self.n_pages = self.dialog.n_pages
+            self.score_fraction = self.dialog.score_fraction
 
         self.image_predictor = ScoreAudioPrediction(self.param_path, audio_path=self.audio_path,
                                                     score_path=self.score_path, n_pages=self.n_pages, score_fraction=self.score_fraction)
@@ -116,5 +131,7 @@ class MainWindow(QtWidgets.QMainWindow):
 if __name__ == "__main__":
     app = QtWidgets.QApplication([])
     window = MainWindow()
+    if HEADLESS:
+        window.start_tracking()
     window.show()
     app.exec_()

@@ -1,0 +1,27 @@
+name: APT
+channels:
+  - pytorch
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.7
+  - cython
+  - numpy
+  - scipy
+  - pytorch
+  - torchvision
+  - torchaudio
+  - pyyaml
+  - tqdm
+  - pysoundfile       # conda-forge에서 제공
+  - matplotlib
+  - opencv            # conda-forge에서 제공되는 최신 버전
+  - pyaudio           # conda-forge에서 제공
+  - pyserial          # conda-forge에서 제공
+  - pyqt              # conda-forge PyQt 패키지
+  - pyqtgraph
+  - tensorboard
+  - librosa
+#  - pip:
+#      - madmom==0.16.1  # pip로 설치
+#      - git+https://github.com/CPJKU/cyolo_score_following.git
