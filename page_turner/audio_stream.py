@@ -27,7 +27,9 @@ class AudioStream(object):
                                              channels=self.wave_file.getnchannels(),
                                              rate=self.wave_file.getframerate(),
                                              output=True)
-
+            # self.wave_file = wave.open(self.audio_path, 'rb')
+            # self.audio_stream = None  # 재생 스트림 없음
+            
     def get(self):
 
         if self.wave_file is None:
